@@ -45,7 +45,7 @@ public class CategoryService
         existingCategory.setName(category.getName());
         existingCategory.setDescription(category.getDescription());
 
-        return categoryRepository.save(category);
+        return categoryRepository.save(existingCategory);
     }
 
     public void delete(int id) {

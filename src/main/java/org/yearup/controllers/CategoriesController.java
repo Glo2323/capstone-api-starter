@@ -74,20 +74,31 @@ public class CategoriesController
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
-    // add annotation to ensure that only an ADMIN can call this function
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category)
+    //? annotation to call this method for a PUT (update) action - the url path must include the categoryId
+    @PutMapping("{id}")
+    //? annotation to ensure that only an ADMIN can call this function
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Category> updateCategory(@PathVariable int id, @RequestBody Category category)
     {
-        // update the category by id and return the updated category (200 OK)
-        return null;
+       //* if statement in case the category is not found
+        if (categoryService.getById(id) == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        //* update the category by id and return the updated category (200 OK)
+        return ResponseEntity.ok(categoryService.updateCategory(id, category));
     }
 
 
-    // add annotation to call this method for a DELETE action - the url path must include the categoryId
-    // add annotation to ensure that only an ADMIN can call this function
+    //? annotation to call this method for a DELETE action - the url path must include the categoryId
+    @DeleteMapping("{id}")
+    //? annotation to ensure that only an ADMIN can call this function
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable int id)
     {
-        // delete the category by id and return status 204 No Content
-        return null;
+        //* if statement in case the category is not found
+        if (categoryService.getById(id) == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        //* delete the category by id and return status 204 No Content
+        categoryService.delete(id);
+        return ResponseEntity.ok().build();
     }
 }
