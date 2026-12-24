@@ -10,9 +10,12 @@ import org.yearup.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -138,5 +141,39 @@ class ProductServiceTest
 
         // assert
         assertTrue(actual.isEmpty(), "Search should return an empty list when no products match.");
+    }
+
+    @Test
+    void update_shouldPersistAllFieldsIncludingStock()
+    {
+        // arrange
+        Product existing = product(1, "Old Name", "10.00", 1, "Old Subcategory", false);
+        existing.setDescription("Old Description");
+        existing.setStock(5);
+        existing.setImageUrl("old.jpg");
+
+        Product changes = product(1, "New Name", "25.50", 2, "New Subcategory", true);
+        changes.setDescription("New Description");
+        changes.setStock(42);
+        changes.setImageUrl("new.jpg");
+
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // act
+        Product actual = productService.update(1, changes);
+
+        // assert
+        verify(productRepository).save(existing);
+        assertAll(
+                () -> assertEquals("New Name", actual.getName(), "Name should be updated."),
+                () -> assertEquals(new BigDecimal("25.50"), actual.getPrice(), "Price should be updated."),
+                () -> assertEquals(2, actual.getCategoryId(), "Category should be updated."),
+                () -> assertEquals("New Description", actual.getDescription(), "Description should be updated."),
+                () -> assertEquals("New Subcategory", actual.getSubCategory(), "Subcategory should be updated."),
+                () -> assertEquals(42, actual.getStock(), "Stock should be updated."),
+                () -> assertTrue(actual.isFeatured(), "Featured flag should be updated."),
+                () -> assertEquals("new.jpg", actual.getImageUrl(), "Image URL should be updated.")
+        );
     }
 }
