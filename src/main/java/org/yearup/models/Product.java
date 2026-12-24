@@ -19,7 +19,7 @@ public class Product
     @Column(name = "price")
     private BigDecimal price;
 
-    @Column(name = "category_id")
+    @JoinColumn(name = "category_id")
     private int categoryId;
 
     @Column(name = "description")

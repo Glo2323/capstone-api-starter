@@ -32,9 +32,9 @@ public class CategoryService
                 .orElse(null);
     }
 
-    public ResponseEntity<Category> createCategory(Category category) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(categoryRepository.save(category));
+    public Category create(Category category) {
+      category.setCategoryId(0);
+      return categoryRepository.save(category);
     }
 
     public Category updateCategory(int id, Category category) {
