@@ -64,4 +64,25 @@ public class ShoppingCartService
         shoppingCartRepository.save(cartItem);
 
     }
+
+    //!Change the quantity
+    @Transactional
+    public void updateCart(int userId, int productId, int quantity)
+    {
+        CartItem cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+        //?if not found do nothing
+        if (cartItem == null){
+            return;
+        }
+        //*Updating the quantity
+        cartItem.setQuantity(quantity);
+        shoppingCartRepository.save(cartItem);
+    }
+
+    @Transactional
+    public void clearCart(int userId)
+    {
+        shoppingCartRepository.deleteByUserId(userId);
+    }
+
 }
