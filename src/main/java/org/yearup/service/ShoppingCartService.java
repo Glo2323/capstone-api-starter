@@ -1,10 +1,15 @@
 package org.yearup.service;
 
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.yearup.models.CartItem;
 import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
 import org.yearup.repository.ShoppingCartRepository;
 import org.yearup.repository.UserRepository;
+
+import java.util.List;
 
 @Service
 public class ShoppingCartService
@@ -20,11 +25,26 @@ public class ShoppingCartService
         this.userRepository = userRepository;
     }
 
+    //! Get user id from db
+    @Transactional
     public ShoppingCart getByUserId(int userId)
     {
+        //?Creating a Shopping cart
+        ShoppingCart cart = new ShoppingCart();
 
-        return (ShoppingCart) shoppingCartRepository.findByUserId(userId);
+        //?Putting my products into a list of cart items
+        List<CartItem> cartRows = shoppingCartRepository.findByUserId(userId);
+        //?Looping over list of cart items to make them shopping cart items
+        for (CartItem row : cartRows){
+            ShoppingCartItem item = new ShoppingCartItem();
+            item.setProduct(row.getProduct());
+            item.setQuantity(row.getQuantity());
+            cart.add(item);
+        }
+            return cart;
     }
 
-    // add additional methods here
+    public void addProduct(int productId)
+    {
+    }
 }
