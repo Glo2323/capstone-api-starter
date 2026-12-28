@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
 import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
@@ -43,7 +44,7 @@ public class ShoppingCartController
         return user.getId();
     }
 
-    //!Getting the full cart
+    //! Getting the full cart
     @GetMapping("")
     public ShoppingCart getCart(Principal principal)
     {        //*Get user info
@@ -52,9 +53,9 @@ public class ShoppingCartController
             return shoppingCartService.getByUserId(userId);
     }
 
-    //?POST method to add a product to the cart - the url should be
+    //! POST method to add a product to the cart - the url should be
     @PostMapping("products/{productId}") //https://localhost:8080/cart/products/15  (15 is the productId to be added)
-    public ResponseEntity<ShoppingCart> addProductToCart(@PathVariable Integer productId, Principal principal)
+    public ResponseEntity<ShoppingCart> addProductToCart(@PathVariable int productId, Principal principal)
     {  //*Get user info
        int userId = getUserId(principal);
        //*saves the change
@@ -68,12 +69,33 @@ public class ShoppingCartController
 
 
 
-    // add a PUT method to update an existing product in the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
-    // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
+    //! PUT method to update an existing product in the cart - the url should be
+    @PutMapping("products/{productId}")  // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
+    public ResponseEntity<ShoppingCart> updateProductInCart(@PathVariable int productId,
+                                                            @RequestBody ShoppingCartItem item, Principal principal)
+    {   //*Get user info
+        int userId = getUserId(principal);
 
+        //* the BODY should be a ShoppingCartItem - quantity is the only value that will be updated;
+        shoppingCartService.updateCart(userId, productId, item.getQuantity());
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
 
-    // add a DELETE method to clear all products from the current users cart
-    // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+        //* return the cart (200 OK)
+        return ResponseEntity.ok(cart);
+    }
+
+    //! DELETE method to clear all products from the current users cart
+    @DeleteMapping("")
+    public ResponseEntity<ShoppingCart> clearCart(Principal principal)
+    {
+        //*Get user info
+        int userId = getUserId(principal);
+        //*Clearing the users cart
+        shoppingCartService.clearCart(userId);
+        ShoppingCart cart = shoppingCartService.getByUserId(userId);
+        //* return the (now empty)
+        return ResponseEntity.ok(cart);
+    }
+
 
 }
