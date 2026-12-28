@@ -25,7 +25,7 @@ public class ShoppingCartService
         this.userRepository = userRepository;
     }
 
-    //! Get user id from db
+    //! Get user id from db then create a shopping cart for them
     @Transactional
     public ShoppingCart getByUserId(int userId)
     {
@@ -44,7 +44,24 @@ public class ShoppingCartService
             return cart;
     }
 
-    public void addProduct(int productId)
+    //!Add to the shopping cart or just increment quantity if item is already in the cart
+    @Transactional
+    public void addProduct(int userId, int productId)
     {
+        //?Creating the items
+        CartItem cartItem = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        //*Checking whether the item exist
+        if (cartItem == null){
+            cartItem = new CartItem();
+            cartItem.setUserId(userId);
+            cartItem.setProductId(productId);
+            cartItem.setQuantity(1);
+        }else {
+            cartItem.setQuantity(cartItem.getQuantity() + 1);
+        }
+
+        shoppingCartRepository.save(cartItem);
+
     }
 }

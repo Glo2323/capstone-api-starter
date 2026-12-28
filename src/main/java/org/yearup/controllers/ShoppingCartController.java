@@ -1,5 +1,6 @@
 package org.yearup.controllers;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -30,31 +31,39 @@ public class ShoppingCartController
         this.userService = userService;
     }
 
-    //! each method in this controller requires a Principal object as a parameter
-    @GetMapping("")
-    public ShoppingCart getCart(Principal principal)
+    //! Each method in this controller requires a Principal object as a parameter
+    //!Creating a method that only identify the current user
+    public int getUserId(Principal principal)
     {
         //* get the currently logged-in username
         String userName = principal.getName();
         //* find database user by username
         User user = userService.getByUserName(userName);
-        int userId = user.getId();
 
-        //* use the shoppingCartService to get all items in the cart and return the cart
-        return shoppingCartService.getByUserId(userId);
+        return user.getId();
+    }
+
+    //!Getting the full cart
+    @GetMapping("")
+    public ShoppingCart getCart(Principal principal)
+    {        //*Get user info
+            int userId = getUserId(principal);
+            //*Get the cart matching user
+            return shoppingCartService.getByUserId(userId);
     }
 
     //?POST method to add a product to the cart - the url should be
-    @PostMapping("{productId}")// https://localhost:8080/cart/products/15  (15 is the productId to be added)
-    public ResponseEntity<ShoppingCart> addProductToCart(@PathVariable Integer productId, @RequestBody ShoppingCart cart)
-    {
-        if (productId == null){
-            return ResponseEntity.badRequest().build();
-        } else {
+    @PostMapping("products/{productId}") //https://localhost:8080/cart/products/15  (15 is the productId to be added)
+    public ResponseEntity<ShoppingCart> addProductToCart(@PathVariable Integer productId, Principal principal)
+    {  //*Get user info
+       int userId = getUserId(principal);
+       //*saves the change
+       shoppingCartService.addProduct(userId, productId);
+       //* getting the updated cart
+       ShoppingCart cart = shoppingCartService.getByUserId(userId);
 
-        }
-        return null;
-        // return the updated cart with status 201 Created
+       //? return the updated cart with status 201 Created
+        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
     }
 
 
