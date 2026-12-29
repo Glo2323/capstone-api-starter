@@ -38,7 +38,7 @@ public class ProfileController {
         String userName = principal.getName();
         //* find database user by username
         User user = userService.getByUserName(userName);
-
+        //* return the user's database id
         return user.getId();
     }
 
