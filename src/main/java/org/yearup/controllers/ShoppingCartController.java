@@ -19,7 +19,7 @@ import java.security.Principal;
 //? the annotation to make this controller the endpoint for the following url
 @RequestMapping("cart")
 //? only logged-in users have access to these actions
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("isAuthenticated()")
 public class ShoppingCartController
 {
     //* a shopping cart controller depends on the service layer
@@ -69,7 +69,7 @@ public class ShoppingCartController
 
 
 
-    //! PUT method to update an existing product in the cart - the url should be
+    //! PUT method to update an existing product in the cart
     @PutMapping("products/{productId}")  // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
     public ResponseEntity<ShoppingCart> updateProductInCart(@PathVariable int productId,
                                                             @RequestBody ShoppingCartItem item, Principal principal)
