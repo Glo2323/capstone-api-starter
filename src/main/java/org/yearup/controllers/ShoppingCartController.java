@@ -19,7 +19,7 @@ import java.security.Principal;
 //? the annotation to make this controller the endpoint for the following url
 @RequestMapping("cart")
 //? only logged-in users have access to these actions
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("isAuthenticated()")
 public class ShoppingCartController
 {
     //* a shopping cart controller depends on the service layer
