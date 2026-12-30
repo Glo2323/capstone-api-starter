@@ -89,8 +89,9 @@ public class OrderService {
 
             lineItems.add(item);
         }
-
+        //? insert each line item into order_line_items
         orderLineItemRepository.saveAll(lineItems);
+        //? attach them to the object for the JSON response
         savedOrder.setLineItems(lineItems);
         //? clear cart after checkout is complete
         shoppingCartService.clearCart(userId);
