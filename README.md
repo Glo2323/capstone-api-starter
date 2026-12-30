@@ -108,27 +108,21 @@ The project was built through a series of phases covering setup, categories, pro
 
 ## 📸 Application Screenshots
 
-> Add your screenshots under `docs/screenshots/` and commit them with the README so GitHub renders the images.
+The checkout flow captured from the running app:
 
-| Home / Product Grid | Filters |
+### Home / Product Grid
+![Home page showing product cards and filter sidebar](docs/screenshots/home.png)
+
+### Profile
+![Profile page with completed shipping address](docs/screenshots/profile.png)
+
+### Cart
+| Empty cart | Cart with items and Checkout button |
 |---|---|
-| `docs/screenshots/home.png` | `docs/screenshots/filters.png` |
+| ![Empty cart showing "Your cart is empty."](docs/screenshots/cart-empty.png) | ![Cart with items, total, and Checkout button](docs/screenshots/cart.png) |
 
-| Login | Cart |
-|---|---|
-| `docs/screenshots/login.png` | `docs/screenshots/cart.png` |
-
-| Profile | Checkout Response |
-|---|---|
-| `docs/screenshots/profile.png` | `docs/screenshots/checkout.png` |
-
-Suggested screenshots to capture:
-1. Home page with product cards and filter sidebar.
-2. Product search filtered by category/price/genre.
-3. Login modal.
-4. Cart page with items.
-5. Profile page after updating an address.
-6. `POST /orders` response in Insomnia or a checkout confirmation screen.
+### Order Confirmation
+![Order confirmation after successful checkout](docs/screenshots/checkout.png)
 
 ---
 
@@ -386,6 +380,8 @@ capstone-api-starter/
 │   ├── create_database_easyshop.sql
 │   ├── create_database_grocerystore.sql
 │   └── create_database_recordshop.sql
+├── docs/
+│   └── screenshots/                         # Screenshots used in this README
 ├── src/
 │   ├── main/
 │   │   ├── java/org/yearup/
@@ -1227,7 +1223,7 @@ The frontend is a framework-free static app that talks directly to the API.
 | `user-service.js` | Login, register, logout, JWT storage, auth headers | `POST /login`, `POST /register` |
 | `products-service.js` | Product search, filter state, product rendering, image fallback, add-button visibility | `GET /products?...` |
 | `categories-service.js` | Loads categories and populates category dropdown | `GET /categories` |
-| `shoppingcart-service.js` | Add to cart, load cart, display cart page, clear cart, cart counter | `POST /cart/products/{id}`, `GET /cart`, `DELETE /cart` |
+| `shoppingcart-service.js` | Add to cart, load cart, display cart page/total, clear cart, cart counter, checkout + order confirmation | `POST /cart/products/{id}`, `GET /cart`, `DELETE /cart`, `POST /orders` |
 | `profile-service.js` | Load and update profile | `GET /profile`, `PUT /profile` |
 
 ### Filtering flow
@@ -1257,12 +1253,13 @@ The frontend is a framework-free static app that talks directly to the API.
 | `login-form.html` | Login modal |
 | `cart.html` | Alternate cart template |
 | `profile.html` | Profile edit form |
+| `order-confirmation.html` | Checkout success confirmation with order details and items |
 | `image-detail.html` | Modal image preview |
 | `error.html` / `message.html` | Transient notifications in `#errors` |
 
 ### Current frontend scope
 
-The frontend currently supports browsing/filtering, login, profile editing, adding items to cart, viewing the cart, and clearing the cart. The backend also supports quantity updates and checkout (`PUT /cart/products/{id}`, `POST /orders`); a checkout button/order-history UI can be added in the client to call those endpoints.
+The frontend supports browsing/filtering, login, profile editing, adding items to cart, viewing the cart with item count and total, clearing the cart, and **checkout**. The cart page contains a Checkout button that calls `POST /orders`; on success it shows an order confirmation page and resets the cart counter. On failure it displays an error message (for example, an incomplete shipping address). Quantity updates are available through `PUT /cart/products/{id}`, and order history is not implemented because the backend exposes no `GET /orders` endpoint.
 
 ---
 
@@ -1472,9 +1469,9 @@ Test resources:
 - There are currently no `GET /orders` or order-history endpoints; checkout only creates and returns the new order.
 - Order creation uses the shipping address saved in the user's profile (`PUT /profile`); checkout has no request body.
 - Product stock is not decremented during checkout and order features beyond creating orders (payment, shipping calculation, order listing) are not implemented.
-- The frontend does not yet include quantity editing controls or a checkout button; those API endpoints exist and can be wired into `shoppingcart-service.js`.
+- The frontend supports checkout from the cart page but does not yet include quantity editing controls (`PUT /cart/products/{id}` is available in the backend).
 - The OpenAPI spec notes that some endpoints were originally marked `@todo`; the implemented controller behavior should be treated as the source of truth when it differs.
-- Screenshots referenced in the Screenshots section must be captured from the running app and committed to `docs/screenshots/`.
+- Screenshots live in `docs/screenshots/` and are embedded in the Application Screenshots section.
 
 ---
 
