@@ -36,6 +36,11 @@ public class CategoriesController
     @PreAuthorize("permitAll()")
     public List<Category> getAll()
     {
+        List category = categoryService.getAllCategories();
+
+        if (category == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         //* find and return all categories
         return categoryService.getAllCategories();
     }
@@ -47,12 +52,12 @@ public class CategoriesController
     {
         Category category = categoryService.getById(id);
 
-        if (category == null){
+        if (category == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+
 
         //* get the category by id
-        return category ;
+        return category;
     }
 
     //? the url to return all products in category 1 would look like this

@@ -54,7 +54,7 @@ public class ShoppingCartController
     }
 
     //! POST method to add a product to the cart - the url should be
-    @PostMapping("products/{productId}") //https://localhost:8080/cart/products/15  (15 is the productId to be added)
+    @PostMapping("products/{productId}") //? https://localhost:8080/cart/products/15  (15 is the productId to be added)
     public ResponseEntity<ShoppingCart> addProductToCart(@PathVariable int productId, Principal principal)
     {  //*Get user info
        int userId = getUserId(principal);
@@ -70,7 +70,7 @@ public class ShoppingCartController
 
 
     //! PUT method to update an existing product in the cart
-    @PutMapping("products/{productId}")  // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
+    @PutMapping("products/{productId}")  //? https://localhost:8080/cart/products/15  (15 is the productId to be updated)
     public ResponseEntity<ShoppingCart> updateProductInCart(@PathVariable int productId,
                                                             @RequestBody ShoppingCartItem item, Principal principal)
     {   //*Get user info
